@@ -259,7 +259,6 @@ static uint64_t g_uiThumbVersion = 0;
 static bool g_injectedColumnCreated = false;
 static bool g_pillHovered = false;
 static bool g_uiHasArt = false;
-static bool g_uiIsPlaying = false;
 static bool g_controlsVisible = true;
 
 // ---------------------------------------------------------------------------
@@ -854,7 +853,7 @@ static void SetProgressArc(double progress) {
 
 static void UpdateControlsFadeOnUi(bool animate = true) {
     if (!g_controlsPanel) return;
-    bool shouldShow = g_pillHovered || !g_uiHasArt || !g_uiIsPlaying;
+    bool shouldShow = g_pillHovered || !g_uiHasArt;
     if (animate && shouldShow == g_controlsVisible) return;
     g_controlsVisible = shouldShow;
     g_controlsPanel.IsHitTestVisible(shouldShow);
@@ -1014,7 +1013,6 @@ static void RefreshUiFromMediaSnapshot() {
         g_iconPause.Visibility(snap.isPlaying ? wux::Visibility::Visible
                                               : wux::Visibility::Collapsed);
     }
-    g_uiIsPlaying = snap.isPlaying;
     UpdateControlsFadeOnUi(true);
 
     // Tooltip & flyout label
@@ -1360,7 +1358,6 @@ static void RemovePillFromTaskbar() {
     g_flyoutTrackItem = nullptr;
     g_pillHovered = false;
     g_uiHasArt = false;
-    g_uiIsPlaying = false;
     g_controlsVisible = true;
 }
 
