@@ -22,7 +22,7 @@ Embeds a compact pill media controller natively inside the Windows 11 taskbar (`
 
 // ==WindhawkModSettings==
 /*
-- hideWhenIdle: false
+- hideWhenIdle: true
   $name: Ocultar si no hay reproducción
   $description: Oculta la cápsula cuando no hay ninguna sesión multimedia activa.
 - showBorder: false
@@ -97,7 +97,7 @@ namespace wuxs = winrt::Windows::UI::Xaml::Shapes;
 // Global state & settings
 // ---------------------------------------------------------------------------
 static struct {
-    bool hideWhenIdle = false;
+    bool hideWhenIdle = true;
     bool showBorder = false;
 } g_settings;
 
@@ -1097,11 +1097,11 @@ static wuxc::Grid BuildCapsuleWidget() {
     root.Width(106.0);
     root.Height(34.0);
     root.VerticalAlignment(wux::VerticalAlignment::Center);
-    root.Margin({4.0, 0.0, 6.0, 0.0});
+    root.Margin({0.0, 0.0, 6.0, 0.0});
 
     // 1. Base dark frosted capsule
     wuxc::Border baseBg;
-    baseBg.CornerRadius({17.0, 17.0, 17.0, 17.0});
+    baseBg.CornerRadius({7.0, 7.0, 7.0, 7.0});
     baseBg.Background(wuxm::SolidColorBrush({255, 42, 42, 46}));
     root.Children().Append(baseBg);
 
@@ -1115,7 +1115,7 @@ static wuxc::Grid BuildCapsuleWidget() {
         auto comp = visual.Compositor();
         auto rounded = comp.CreateRoundedRectangleGeometry();
         rounded.Size({106.0f, 34.0f});
-        rounded.CornerRadius({17.0f, 17.0f});
+        rounded.CornerRadius({7.0f, 7.0f});
         visual.Clip(comp.CreateGeometricClip(rounded));
     } catch (...) {}
 
@@ -1124,7 +1124,7 @@ static wuxc::Grid BuildCapsuleWidget() {
 
     // 3. Optional glassy highlight border
     wuxc::Border overlay;
-    overlay.CornerRadius({17.0, 17.0, 17.0, 17.0});
+    overlay.CornerRadius({7.0, 7.0, 7.0, 7.0});
     overlay.BorderThickness({1.0, 1.0, 1.0, 1.0});
     overlay.BorderBrush(wuxm::SolidColorBrush({55, 255, 255, 255}));
     overlay.Visibility(g_settings.showBorder ? wux::Visibility::Visible
