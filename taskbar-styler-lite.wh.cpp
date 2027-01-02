@@ -12702,7 +12702,8 @@ static void MediaWorkerProc() {
     } catch (...) {}
 
     std::wstring preferredAppId;
-    bool pendingThumbRecheck = false;
+    constexpr int kThumbRecheckDelaysMs[3] = {450, 750, 1300};  // 450ms, 1.2s, 2.5s
+    int thumbRecheckStep = 3;
     auto thumbRecheckAt = std::chrono::steady_clock::now();
     HANDLE waitHandles[2] = {g_mediaStopEvent, g_mediaActionEvent};
 
@@ -12749,13 +12750,16 @@ static void MediaWorkerProc() {
                     bool trackChanged = (trackKey != g_lastTrackKey);
                     if (trackChanged) {
                         g_lastTrackKey = trackKey;
-                        pendingThumbRecheck = true;
-                        thumbRecheckAt = now + std::chrono::milliseconds(450);
+                        thumbRecheckStep = 0;
+                        thumbRecheckAt = now + std::chrono::milliseconds(kThumbRecheckDelaysMs[0]);
                     }
                     bool needThumb = trackChanged;
-                    if (!needThumb && pendingThumbRecheck && now >= thumbRecheckAt) {
+                    if (!needThumb && thumbRecheckStep < 3 && now >= thumbRecheckAt) {
                         needThumb = true;
-                        pendingThumbRecheck = false;
+                        thumbRecheckStep++;
+                        if (thumbRecheckStep < 3) {
+                            thumbRecheckAt = now + std::chrono::milliseconds(kThumbRecheckDelaysMs[thumbRecheckStep]);
+                        }
                     }
                     if (!needThumb) {
                         std::lock_guard<std::mutex> lk(g_mediaMtx);
@@ -12770,6 +12774,7 @@ static void MediaWorkerProc() {
                         } else if (!newThumb.empty()) {
                             std::lock_guard<std::mutex> lk(g_mediaMtx);
                             thumbUpdated = (newThumb != g_mediaState.thumbBytes);
+                            if (thumbUpdated) thumbRecheckStep = 3;
                         }
                     } else if (trackChanged) {
                         thumbUpdated = true;
